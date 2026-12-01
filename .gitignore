@@ -11,6 +11,8 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
+secrets/
+
 # Go
 app/bin/
 *.test
@@ -22,6 +24,7 @@ app/bin/
 .vscode/
 .env
 .env.*
+!.env.example
 # MkDocs
 site/
 .cache/
