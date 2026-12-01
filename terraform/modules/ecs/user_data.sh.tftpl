@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+
+# Reference bootstrap for a Go service managed by systemd.
+# Replace with your hardened image build / artifact deployment pipeline.
+
+APP_DIR=/opt/fintech
+mkdir -p "$APP_DIR"
+
+cat >/etc/systemd/system/fintech-api.service <<'SERVICE'
+[Unit]
+Description=Fintech Go API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/fintech
+ExecStart=/opt/fintech/api
+Restart=always
+RestartSec=5
+Environment="PORT=${app_port}"
+${env_exports}
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+# In production, pull a signed artifact from OSS/artifact registry and verify checksum.
+# systemctl daemon-reload
+# systemctl enable --now fintech-api

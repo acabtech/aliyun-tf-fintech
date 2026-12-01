@@ -1,0 +1,27 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!terraform.tfvars.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Go
+app/bin/
+*.test
+*.out
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+# MkDocs
+site/
+.cache/

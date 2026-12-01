@@ -1,0 +1,51 @@
+site_name: Aliyun Fintech Reference Architecture
+site_description: Medium-throughput fintech reference architecture and Terraform IaC for Alibaba Cloud, with a Go service skeleton.
+site_url: https://acabtech.github.io/aliyun-tf-fintech/
+repo_url: https://github.com/acabtech/aliyun-tf-fintech
+repo_name: acabtech/aliyun-tf-fintech
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - Terraform: terraform.md
+  - Deployment: deployment.md
+  - Security: security.md
+  - Operations: operations.md
+  - Go App Skeleton: app.md
+  - Validation Report: validation-report.md
+  - ADRs:
+      - 001 - ECS Baseline: adr/001-ecs-baseline.md

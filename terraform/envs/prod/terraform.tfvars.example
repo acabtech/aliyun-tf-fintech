@@ -1,0 +1,23 @@
+project     = "fintech"
+environment = "prod"
+region      = "cn-hangzhou"
+
+availability_zones = ["cn-hangzhou-h", "cn-hangzhou-i"]
+
+# Replace with a hardened Linux image that contains your Go service bootstrap.
+ecs_image_id = "m-bp1xxxxxxxxxxxxxxxx"
+
+# Replace with an ACM certificate ID for the public HTTPS listener.
+certificate_id = "cas-cn-xxxxxxxxxxxx"
+
+# Inject secrets through a secure mechanism in real deployments.
+db_username = "fintech_app"
+db_password = "REPLACE_ME_USE_SECRET_MANAGER"
+
+# Restrict admin access; empty means no SSH ingress rule from the module.
+allowed_admin_cidrs = []
+
+tags = {
+  Owner      = "platform"
+  CostCenter = "fintech"
+}
