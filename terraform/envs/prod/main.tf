@@ -49,7 +49,6 @@ module "rds" {
   source = "../../modules/rds"
 
   name_prefix           = local.name_prefix
-  vpc_id                = module.network.vpc_id
   vswitch_ids           = module.network.data_vswitch_ids
   security_group_id     = module.security.data_security_group_id
   availability_zones    = var.availability_zones
@@ -66,7 +65,6 @@ module "redis" {
   source = "../../modules/redis"
 
   name_prefix           = local.name_prefix
-  vpc_id                = module.network.vpc_id
   vswitch_id            = module.network.data_vswitch_ids[0]
   security_group_id     = module.security.data_security_group_id
   instance_class        = var.redis_instance_class
@@ -81,7 +79,6 @@ module "kafka" {
   source = "../../modules/kafka"
 
   name_prefix       = local.name_prefix
-  vpc_id            = module.network.vpc_id
   vswitch_id        = module.network.data_vswitch_ids[0]
   security_group_id = module.security.data_security_group_id
   instance_type     = var.kafka_instance_type

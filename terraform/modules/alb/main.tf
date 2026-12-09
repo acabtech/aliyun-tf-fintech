@@ -14,10 +14,10 @@ resource "alicloud_alb_load_balancer" "this" {
   }
 
   dynamic "zone_mappings" {
-    for_each = var.public_vswitch_ids
+    for_each = zipmap(var.availability_zones, var.public_vswitch_ids)
     content {
+      zone_id    = zone_mappings.key
       vswitch_id = zone_mappings.value
-      zone_id    = var.availability_zones[zone_mappings.key]
     }
   }
 

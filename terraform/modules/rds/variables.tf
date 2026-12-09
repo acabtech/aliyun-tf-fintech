@@ -1,9 +1,6 @@
 variable "name_prefix" {
   type = string
 }
-variable "vpc_id" {
-  type = string
-}
 variable "vswitch_ids" {
   type = list(string)
 }
@@ -12,6 +9,11 @@ variable "security_group_id" {
 }
 variable "availability_zones" {
   type = list(string)
+
+  validation {
+    condition     = length(var.availability_zones) >= 2
+    error_message = "HighAvailability RDS requires at least two availability zones."
+  }
 }
 variable "instance_class" {
   type = string
