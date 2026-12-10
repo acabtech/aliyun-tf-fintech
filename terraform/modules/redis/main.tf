@@ -10,8 +10,11 @@ resource "alicloud_kvstore_instance" "this" {
   payment_type      = "PostPaid"
   password          = null # Prefer secret injection patterns; set if required by your policy.
   ssl_enable        = "Enable"
+  tde_status        = "Enabled"
+  encryption_key    = var.kms_key_id
   security_ips      = var.allowed_ingress_cidrs # Empty whitelist defaults to loopback and would block app access.
   tags              = var.tags
 
   # For production, configure backup policy, whitelist via private IP/security group, and auth.
+  # encryption_key selects a custom KMS key id; if omitted, a KMS service key is generated. TDE cannot be disabled once enabled.
 }
