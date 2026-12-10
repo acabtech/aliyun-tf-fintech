@@ -7,9 +7,6 @@ variable "vswitch_id" {
 variable "security_group_id" {
   type = string
 }
-variable "instance_type" {
-  type = string
-}
 variable "disk_size" {
   type = number
 }

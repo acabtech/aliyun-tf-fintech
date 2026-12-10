@@ -81,7 +81,6 @@ module "kafka" {
   name_prefix       = local.name_prefix
   vswitch_id        = module.network.data_vswitch_ids[0]
   security_group_id = module.security.data_security_group_id
-  instance_type     = var.kafka_instance_type
   disk_size         = var.kafka_disk_size
   tags              = local.common_tags
 }
