@@ -101,7 +101,6 @@ module "ecs" {
   source = "../../modules/ecs"
 
   name_prefix         = local.name_prefix
-  vpc_id              = module.network.vpc_id
   vswitch_ids         = module.network.app_vswitch_ids
   security_group_id   = module.security.app_security_group_id
   alb_server_group_id = module.alb.server_group_id
