@@ -34,6 +34,12 @@ variable "allowed_ingress_cidrs" {
   default     = []
 }
 
+variable "password" {
+  description = "Redis auth password. Provide via secure secret injection, not VCS."
+  type        = string
+  sensitive   = true
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

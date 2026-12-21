@@ -8,7 +8,7 @@ resource "alicloud_kvstore_instance" "this" {
   zone_id           = var.primary_zone_id
   secondary_zone_id = var.secondary_zone_id # Multi-AZ HA replica placement.
   payment_type      = "PostPaid"
-  password          = null # Prefer secret injection patterns; set if required by your policy.
+  password          = var.password # Provide via secret injection; required for authenticated access.
   ssl_enable        = "Enable"
   tde_status        = "Enabled"
   encryption_key    = var.kms_key_id
