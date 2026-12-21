@@ -36,8 +36,8 @@ resource "alicloud_rds_account" "app" {
   db_instance_id              = alicloud_db_instance.this.id
   account_name                = var.db_username
   account_password_wo         = var.db_password
-  account_password_wo_version = 1
-  account_type                = "Super" # Narrow to Normal + explicit privileges for production.
+  account_password_wo_version = var.db_password_wo_version
+  account_type                = "Normal" # DBOwner grant below scopes the account to the app database.
 }
 
 resource "alicloud_db_account_privilege" "app" {

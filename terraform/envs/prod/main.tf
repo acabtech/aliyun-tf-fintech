@@ -53,12 +53,13 @@ module "rds" {
   security_group_id     = module.security.data_security_group_id
   availability_zones    = var.availability_zones
   instance_class        = var.db_instance_class
-  db_name               = var.db_name
-  db_username           = var.db_username
-  db_password           = var.db_password
-  allowed_ingress_cidrs = var.app_cidrs
-  kms_key_id            = module.kms.kms_key_id
-  tags                  = local.common_tags
+  db_name                = var.db_name
+  db_username            = var.db_username
+  db_password            = var.db_password
+  db_password_wo_version = var.db_password_wo_version
+  allowed_ingress_cidrs  = var.app_cidrs
+  kms_key_id             = module.kms.kms_key_id
+  tags                   = local.common_tags
 }
 
 module "redis" {
@@ -68,6 +69,7 @@ module "redis" {
   vswitch_id            = module.network.data_vswitch_ids[0]
   security_group_id     = module.security.data_security_group_id
   instance_class        = var.redis_instance_class
+  password              = var.redis_password
   primary_zone_id       = var.availability_zones[0]
   secondary_zone_id     = var.availability_zones[1]
   allowed_ingress_cidrs = var.app_cidrs

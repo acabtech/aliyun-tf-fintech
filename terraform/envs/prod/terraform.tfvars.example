@@ -13,6 +13,10 @@ certificate_id = "cas-cn-xxxxxxxxxxxx"
 # Inject secrets through a secure mechanism in real deployments.
 db_username = "fintech_app"
 db_password = "REPLACE_ME_USE_SECRET_MANAGER"
+redis_password = "REPLACE_ME_USE_SECRET_MANAGER"
+
+# Increment when rotating db_password so the write-only password is re-sent.
+# db_password_wo_version = 1
 
 # Restrict admin access; empty means no SSH ingress rule from the module.
 allowed_admin_cidrs = []

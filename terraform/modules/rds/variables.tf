@@ -31,6 +31,12 @@ variable "db_password" {
   sensitive = true
 }
 
+variable "db_password_wo_version" {
+  description = "Increment whenever db_password rotates so the write-only password is re-sent to RDS."
+  type        = number
+  default     = 1
+}
+
 variable "allowed_ingress_cidrs" {
   description = "CIDRs added to the RDS IP whitelist. Should be app subnet CIDRs, not 0.0.0.0/0."
   type        = list(string)

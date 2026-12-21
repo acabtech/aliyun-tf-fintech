@@ -104,6 +104,18 @@ variable "db_password" {
   sensitive   = true
 }
 
+variable "db_password_wo_version" {
+  description = "Increment whenever db_password rotates so the write-only password is re-sent to RDS."
+  type        = number
+  default     = 1
+}
+
+variable "redis_password" {
+  description = "Redis auth password. Provide via secure secret injection, not VCS."
+  type        = string
+  sensitive   = true
+}
+
 variable "redis_instance_class" {
   description = "Redis instance class."
   type        = string

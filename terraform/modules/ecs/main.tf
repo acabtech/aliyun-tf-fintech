@@ -24,7 +24,7 @@ resource "alicloud_ram_role" "ecs" {
 # Attach least-privilege policies for OSS/KMS/Logs/Kafka as needed.
 resource "alicloud_ram_role_policy_attachment" "logs" {
   role_name   = alicloud_ram_role.ecs.role_name
-  policy_name = "AliyunLogFullAccess"
+  policy_name = "AliyunLogReadOnlyAccess"
   policy_type = "System"
 }
 
