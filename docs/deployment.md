@@ -58,7 +58,7 @@ The Go skeleton is packaged as a container (`app/Dockerfile`) and can be bootstr
 2. Scan image/dependencies.
 3. Publish to ACR or artifact store.
 4. Update launch template/image and roll instances.
-5. Use health checks (`/healthz`) and ALB target health for safe rollout.
+5. Use health checks (`/readyz`) and ALB target health for safe rollout.
 
 ## Environment promotion
 

@@ -133,6 +133,16 @@ variable "certificate_id" {
   type        = string
 }
 
+variable "api_artifact_url" {
+  description = "OSS URL of the fintech-api binary downloaded at instance bootstrap."
+  type        = string
+}
+
+variable "api_artifact_sha256" {
+  description = "SHA256 checksum of the fintech-api binary; bootstrap fails if verification fails."
+  type        = string
+}
+
 variable "allowed_admin_cidrs" {
   description = "CIDRs allowed for administrative access (SSH/bastion). Keep tight."
   type        = list(string)

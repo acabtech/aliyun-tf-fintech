@@ -32,6 +32,19 @@ variable "environment" {
   type    = map(string)
   default = {}
 }
+variable "artifact_url" {
+  description = "OSS URL of the fintech-api binary fetched during instance bootstrap."
+  type        = string
+}
+variable "artifact_sha256" {
+  description = "SHA256 checksum of the fintech-api binary; bootstrap fails if verification fails."
+  type        = string
+}
+variable "artifact_bucket" {
+  description = "OSS bucket holding the fintech-api artifact; grants the instance role read access. Empty disables the grant."
+  type        = string
+  default     = ""
+}
 variable "tags" {
   type    = map(string)
   default = {}

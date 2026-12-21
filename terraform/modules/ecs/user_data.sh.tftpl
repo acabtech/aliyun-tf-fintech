@@ -7,6 +7,20 @@ set -euo pipefail
 APP_DIR=/opt/fintech
 mkdir -p "$APP_DIR"
 
+# Pull the fintech-api artifact from OSS over the internal endpoint using the
+# instance RAM role. Fail boot if the artifact cannot be fetched or verified.
+ARTIFACT_URL="${artifact_url}"
+ARTIFACT_SHA256="${artifact_sha256}"
+
+if [ -z "$ARTIFACT_URL" ] || [ -z "$ARTIFACT_SHA256" ]; then
+  echo "artifact_url and artifact_sha256 must be set to deploy fintech-api" >&2
+  exit 1
+fi
+
+curl -fsSL --retry 5 --connect-timeout 10 -o "$APP_DIR/api" "$ARTIFACT_URL"
+echo "$ARTIFACT_SHA256  $APP_DIR/api" | sha256sum --check --strict
+chmod 0755 "$APP_DIR/api"
+
 cat >/etc/systemd/system/fintech-api.service <<'SERVICE'
 [Unit]
 Description=Fintech Go API
@@ -27,6 +41,5 @@ ${env_exports}
 WantedBy=multi-user.target
 SERVICE
 
-# In production, pull a signed artifact from OSS/artifact registry and verify checksum.
-# systemctl daemon-reload
-# systemctl enable --now fintech-api
+systemctl daemon-reload
+systemctl enable --now fintech-api

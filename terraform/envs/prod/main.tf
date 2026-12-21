@@ -112,6 +112,9 @@ module "ecs" {
   max_size            = var.ecs_max_size
   desired_capacity    = var.ecs_desired_capacity
   app_port            = 8080
+  artifact_url        = var.api_artifact_url
+  artifact_sha256     = var.api_artifact_sha256
+  artifact_bucket     = module.oss.bucket_name
   environment = {
     APP_ENV       = var.environment
     DB_HOST       = module.rds.connection_string
