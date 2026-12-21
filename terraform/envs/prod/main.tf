@@ -48,11 +48,11 @@ module "oss" {
 module "rds" {
   source = "../../modules/rds"
 
-  name_prefix           = local.name_prefix
-  vswitch_ids           = module.network.data_vswitch_ids
-  security_group_id     = module.security.data_security_group_id
-  availability_zones    = var.availability_zones
-  instance_class        = var.db_instance_class
+  name_prefix            = local.name_prefix
+  vswitch_ids            = module.network.data_vswitch_ids
+  security_group_id      = module.security.data_security_group_id
+  availability_zones     = var.availability_zones
+  instance_class         = var.db_instance_class
   db_name                = var.db_name
   db_username            = var.db_username
   db_password            = var.db_password
