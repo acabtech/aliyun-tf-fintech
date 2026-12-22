@@ -57,11 +57,34 @@ resource "alicloud_alb_server_group" "app" {
   tags = var.tags
 }
 
+# ALB enforces TLS versions/ciphers through a security policy (the ALB
+# equivalent of SLB's tls_cipher_policy). Restrict public ingress to TLS 1.2+
+# with forward-secret ECDHE cipher suites only.
+resource "alicloud_alb_security_policy" "tls12" {
+  security_policy_name = "${var.name_prefix}-tls12"
+  tls_versions         = ["TLSv1.2", "TLSv1.3"]
+  ciphers = [
+    "ECDHE-ECDSA-AES128-GCM-SHA256",
+    "ECDHE-ECDSA-AES256-GCM-SHA384",
+    "ECDHE-RSA-AES128-GCM-SHA256",
+    "ECDHE-RSA-AES256-GCM-SHA384",
+    "ECDHE-ECDSA-AES128-SHA256",
+    "ECDHE-ECDSA-AES256-SHA384",
+    "ECDHE-RSA-AES128-SHA256",
+    "ECDHE-RSA-AES256-SHA384",
+    "TLS_AES_128_GCM_SHA256",
+    "TLS_AES_256_GCM_SHA384",
+    "TLS_CHACHA20_POLY1305_SHA256",
+  ]
+  tags = var.tags
+}
+
 resource "alicloud_alb_listener" "https" {
   listener_description = "HTTPS listener"
   load_balancer_id     = alicloud_alb_load_balancer.this.id
   listener_protocol    = "HTTPS"
   listener_port        = 443
+  security_policy_id   = alicloud_alb_security_policy.tls12.id
 
   certificates {
     certificate_id = var.certificate_id
@@ -76,5 +99,5 @@ resource "alicloud_alb_listener" "https" {
     }
   }
 
-  # Add HTTP->HTTPS redirect listener, TLS policy hardening, and access logs.
+  # Add HTTP->HTTPS redirect listener and access logs.
 }
