@@ -9,12 +9,15 @@ resource "alicloud_kvstore_instance" "this" {
   secondary_zone_id = var.secondary_zone_id # Multi-AZ HA replica placement.
   payment_type      = "PostPaid"
   password          = var.password # Provide via secret injection; required for authenticated access.
+  backup_period     = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+  backup_time       = "03:00Z-04:00Z" # Match the RDS backup window for a consistent recovery point.
   ssl_enable        = "Enable"
   tde_status        = "Enabled"
   encryption_key    = var.kms_key_id
   security_ips      = var.allowed_ingress_cidrs # Empty whitelist defaults to loopback and would block app access.
   tags              = var.tags
 
-  # For production, configure backup policy, whitelist via private IP/security group, and auth.
+  # Backups run daily at 03:00Z-04:00Z to match RDS. Whitelist via private
+  # IP/security group and keep auth enabled for production.
   # encryption_key selects a custom KMS key id; if omitted, a KMS service key is generated. TDE cannot be disabled once enabled.
 }
