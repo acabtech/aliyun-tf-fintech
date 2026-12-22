@@ -14,14 +14,14 @@ terraform/
 └── modules/
     ├── network/             # VPC, vSwitches, NAT, route tables
     ├── security/            # Security groups and baseline rules
-    ├── alb/                 # ALB, listener, server group, SG attachment
-    ├── ecs/                 # ESS scaling group/config, RAM role, ALB attachment
+    ├── alb/                 # ALB, TLS security policy, listener, server group, SG attachment
+    ├── ecs/                 # ESS scaling group/config, encrypted disks, non-root app service
     ├── rds/                 # PostgreSQL, account/DB, backup policy
-    ├── redis/               # Redis HA instance
+    ├── redis/               # Redis HA instance with daily backups
     ├── kafka/               # Aliyun Kafka instance and topics
     ├── oss/                 # Encrypted OSS bucket
-    ├── kms/                 # KMS key/alias
-    └── observability/       # Log project/store placeholders
+    ├── kms/                 # KMS key/alias with annual rotation
+    └── observability/       # Log project/stores + ActionTrail trail
 ```
 
 ## Module dependency graph
@@ -67,6 +67,8 @@ The prod environment wires modules into a Multi-AZ baseline. Key inputs are defi
 | `ecs_image_id` | App node image | Replace with hardened image |
 | `certificate_id` | ALB HTTPS cert | ACM certificate ID |
 | `db_username` / `db_password` | RDS credentials | Sensitive; inject securely |
+| `redis_password` | Redis auth | Sensitive; inject securely |
+| `api_artifact_url` / `api_artifact_sha256` | API bootstrap artifact | Downloaded and checksum-verified on instance start |
 | `allowed_admin_cidrs` | Admin ingress | Keep empty or tightly restricted |
 
 ### Outputs
@@ -94,12 +96,14 @@ The prod environment wires modules into a Multi-AZ baseline. Key inputs are defi
 
 ## Validation
 
-Validated locally with dummy credentials:
+`fmt`/`init`/`validate` run offline; `plan` needs real credentials:
 
 ```bash
 terraform fmt -recursive -check
 terraform init -backend=false
 terraform validate
+
+# with real credentials and terraform.tfvars
 terraform plan
 ```
 

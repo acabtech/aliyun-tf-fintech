@@ -6,10 +6,19 @@ Validated with Terraform v1.17.2 + `aliyun/alicloud` v1.294.0.
 
 - `terraform fmt -recursive`: clean.
 - `terraform init`: provider downloaded, lock file generated.
-- `terraform validate`: **Success!** with zero warnings.
-- `terraform plan` (with dummy credentials): **Plan: 49 to add, 0 to change, 0 to destroy**, zero warnings.
+- `terraform validate`: **Success!** with one advisory (Redis password has a write-only alternative).
+- `terraform plan` (against a real account, no apply): **Plan: 53 to add, 0 to change, 0 to destroy**, same one advisory.
   - All 10 modules wired: network, security, kms, oss, rds, redis, kafka, alb, ecs, observability.
 - Go skeleton: `go vet`, `go build`, `gofmt` all clean.
+
+## Security hardening added after the initial validation
+
+- KMS CMK uses `automatic_rotation = "Enabled"` with `rotation_interval = "365d"`.
+- ECS scaling configuration encrypts system disks with the CMK (`system_disk_encrypted`, `system_disk_kms_key_id`).
+- The Go API runs under a dedicated non-root `fintech` systemd account.
+- ALB HTTPS listener uses an `alicloud_alb_security_policy` restricted to TLS 1.2/1.3 with forward-secret ECDHE suites.
+- ActionTrail delivers management events to the platform SLS project.
+- Redis runs a daily backup policy at `03:00Z-04:00Z`.
 
 ## Issues found and fixed during validation
 
@@ -52,6 +61,10 @@ These are value-level/runtime checks that require real Aliyun credentials and re
 5. Kafka `partition_num`/disk combos sell differently per region; instance creation can take 30-60 min.
 6. Actual TCP ports for Aliyun Kafka (9092/9093 placeholder SG rule) and SASL/ACL setup.
 7. Quota/limits: number of EIPs, NAT gateways, log stores; `retention_period` for log stores must be ≤3650 (180/365 set ✔).
+8. KMS rotation: default (non-KMS-instance) keys only accept the fixed 365-day interval.
+9. ALB TLS: ALB uses `security_policy_id` (via `alicloud_alb_security_policy`), not SLB's `tls_cipher_policy`.
+10. ActionTrail: `alicloud_actiontrail_trail` creates and owns the `actiontrail_<trail_name>` logstore in the target project.
+11. Redis backups: `backup_period`/`backup_time` are set on the instance because `alicloud_kvstore_backup_policy` is deprecated.
 
 ## Recommended next steps before apply
 

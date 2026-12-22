@@ -9,7 +9,7 @@ A production-oriented reference architecture and **Terraform** implementation fo
 | Area | Contents |
 |---|---|
 | Architecture | Multi-AZ ECS baseline, RDS PostgreSQL, Redis, Kafka, OSS, KMS, ALB, observability |
-| IaC | Terraform modules and a `prod` environment example (49 planned resources) |
+| IaC | Terraform modules and a `prod` environment example (53 planned resources) |
 | App skeleton | Minimal Go HTTP service with health/readiness endpoints and config wiring points |
 | Docs | Architecture decisions, deployment flow, security controls, operations, validation report |
 | CI/Pages | GitHub Actions for Go/Terraform checks and MkDocs GitHub Pages |

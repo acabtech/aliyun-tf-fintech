@@ -110,13 +110,10 @@ go vet ./...
 go build ./...
 go test ./...
 
-# Terraform (dummy credentials for schema validation only)
+# Terraform schema validation (validate does not call the Aliyun API)
 cd ../terraform/envs/prod
-export ALICLOUD_ACCESS_KEY=dummy_validate_key
-export ALICLOUD_SECRET_KEY=dummy_validate_secret
 terraform init -backend=false
 terraform validate
-terraform plan -var 'ecs_image_id=m-dummy' -var 'certificate_id=cas-dummy' -var 'db_username=dummy' -var 'db_password=dummy'
 ```
 
 Or use:
@@ -137,7 +134,7 @@ terraform plan
 
 ## Validation status
 
-`fmt`/`init`/`validate`/`plan` pass cleanly (**49 resources, 0 warnings**) against `aliyun/alicloud` v1.294.0 with dummy credentials. See the [Validation Report](docs/validation-report.md) for fixes, semantic checks, and apply-time risks.
+`fmt`/`init`/`validate` pass cleanly, and a real-account `plan` reports **53 resources to add, 0 to change, 0 to destroy** against `aliyun/alicloud` v1.294.0. One advisory remains: the Redis password has a write-only alternative. See the [Validation Report](docs/validation-report.md) for fixes, semantic checks, and apply-time risks.
 
 ## Security & compliance notes
 

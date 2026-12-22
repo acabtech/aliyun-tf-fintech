@@ -7,7 +7,7 @@
 | Terraform >= 1.6 | IaC plan/apply | Validated with Terraform 1.17.2 |
 | Go >= 1.22 | App skeleton | `app/go.mod` declares Go 1.22 |
 | Aliyun credentials | Terraform provider auth | Use env vars, shared config, or CI OIDC/RAM role |
-| Alibaba Cloud account | Real apply | Plan validation used dummy credentials only |
+| Alibaba Cloud account | Real plan/apply | Local `validate` is offline; `plan` and `apply` need real credentials |
 
 ## Clone and inspect
 
@@ -28,10 +28,8 @@ go vet ./...
 go build ./...
 go test ./...
 
-# Terraform checks
+# Terraform checks (fmt/validate are offline)
 cd ../terraform/envs/prod
-export ALICLOUD_ACCESS_KEY=dummy_validate_key
-export ALICLOUD_SECRET_KEY=dummy_validate_secret
 terraform init -backend=false
 terraform fmt -recursive -check
 terraform validate
@@ -56,6 +54,8 @@ Edit `terraform.tfvars` with real values:
 - `ecs_image_id` - hardened image with your Go service/bootstrap
 - `certificate_id` - ACM certificate for the HTTPS ALB listener
 - `db_username` / `db_password` - inject securely, do not commit
+- `redis_password` - inject securely, do not commit
+- `api_artifact_url` / `api_artifact_sha256` - fintech-api artifact bootstrapped onto instances
 - `allowed_admin_cidrs` - keep tight or empty
 
 ## Plan
@@ -67,7 +67,7 @@ terraform plan
 ```
 
 !!! warning "Before apply"
-    The reference plan passes with dummy credentials, but real apply requires region-specific instance classes, AZ IDs, certificate, quotas, Kafka connectivity settings, and remote state bootstrapping.
+    A real-account plan currently reports **53 resources to add**. Real apply still requires region-specific instance classes, AZ IDs, certificate, quotas, Kafka connectivity settings, and remote state bootstrapping.
 
 ## Run the Go skeleton
 

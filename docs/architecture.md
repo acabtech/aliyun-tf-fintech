@@ -176,8 +176,9 @@ flowchart LR
 
 ### Compute (ECS baseline)
 
-- **Go API services** run on ECS instances in a scaling group across AZs.
+- **Go API services** run on ECS instances in a scaling group across AZs, under a dedicated non-root `fintech` account.
 - **Launch template** defines image, instance type, SGs, RAM role, user data, tags.
+- **System disks** are encrypted at creation with the platform KMS CMK.
 - **Scaling policy** based on CPU/memory/ALB metrics; medium-throughput baseline starts small.
 - **Workers** can be a separate scaling group for async consumers and settlement jobs.
 
@@ -185,7 +186,7 @@ flowchart LR
 
 - **RDS PostgreSQL Primary/Standby** for transactional data (accounts, ledger entries, payments, idempotency keys).
 - **Automated backups**, PITR, encryption at rest, restricted SG/CIDR whitelist.
-- **Redis HA** for idempotency caches, sessions/rate-limit state, hot lookups; not source of truth.
+- **Redis HA** for idempotency caches, sessions/rate-limit state, hot lookups; not source of truth. Daily automated snapshots at `03:00Z-04:00Z`, matching RDS.
 - **OSS** for documents, exports, statements, backup artifacts; SSE-KMS.
 
 ### Messaging
@@ -197,9 +198,9 @@ flowchart LR
 ### Security & compliance
 
 - **RAM roles** for ECS instances; avoid long-lived keys on hosts.
-- **KMS** for encryption keys; CMKs for RDS/OSS where supported.
+- **KMS** for encryption keys; the CMK is used by OSS, RDS, Redis, and ECS system disks.
 - **Secrets** injected at runtime; never committed to VCS.
-- **Audit logging**: ActionTrail, RDS logs, ALB access logs, Kafka ops logs, app audit events.
+- **Audit logging**: ActionTrail (delivered to SLS), RDS logs, ALB access logs, Kafka ops logs, app audit events.
 
 ## Advantages
 

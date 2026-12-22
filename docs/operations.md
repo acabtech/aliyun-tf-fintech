@@ -29,19 +29,21 @@ ALB should use `/readyz` for target health. Readiness should be extended with re
 - Redis: memory, evictions, latency, connection count
 - Kafka: consumer lag, partition health, disk usage, broker health
 - App: request rate/errors, idempotency conflicts, outbox backlog, reconciliation drift
+- Audit: ActionTrail control-plane events in SLS, denied/unauthorized API calls
 
 ## Backup and restore
 
 ```mermaid
 flowchart TD
     RDS[RDS automated backup/PITR] --> TEST[Periodic restore test]
+    REDIS[Redis daily snapshots] --> TEST
     OSS[OSS versioned objects] --> REP[Replication/lifecycle policy]
     TF[Terraform state in OSS] --> LOCK[Lock table + versioning]
     TEST --> RUNBOOK[DR runbook update]
 ```
 
 - Define RPO/RTO per service.
-- Test PostgreSQL restore regularly.
+- Test PostgreSQL and Redis restore regularly (both use the `03:00Z-04:00Z` window).
 - Keep Terraform state versioned and access-controlled.
 - Document failover and rollback procedures.
 
