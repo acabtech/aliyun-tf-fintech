@@ -88,8 +88,10 @@ resource "alicloud_ess_scaling_configuration" "app" {
   instance_name = "${var.name_prefix}-app"
   role_name     = alicloud_ram_role.ecs.role_name
 
-  system_disk_category = "cloud_essd"
-  system_disk_size     = 40
+  system_disk_category   = "cloud_essd"
+  system_disk_size       = 40
+  system_disk_encrypted  = true
+  system_disk_kms_key_id = var.kms_key_id
 
   user_data = base64encode(templatefile("${path.module}/user_data.sh.tftpl", {
     app_port        = var.app_port

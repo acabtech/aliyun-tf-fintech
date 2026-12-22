@@ -7,6 +7,10 @@ variable "vswitch_ids" {
 variable "security_group_id" {
   type = string
 }
+variable "kms_key_id" {
+  description = "KMS CMK used to encrypt the ECS system disk."
+  type        = string
+}
 variable "alb_server_group_id" {
   type = string
 }

@@ -105,6 +105,7 @@ module "ecs" {
   name_prefix         = local.name_prefix
   vswitch_ids         = module.network.app_vswitch_ids
   security_group_id   = module.security.app_security_group_id
+  kms_key_id          = module.kms.kms_key_id
   alb_server_group_id = module.alb.server_group_id
   image_id            = var.ecs_image_id
   instance_type       = var.ecs_instance_type
