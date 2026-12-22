@@ -7,6 +7,12 @@ set -euo pipefail
 APP_DIR=/opt/fintech
 mkdir -p "$APP_DIR"
 
+# Run the API as a dedicated unprivileged system account so an application
+# compromise cannot access the instance role or host configuration as root.
+if ! id -u fintech >/dev/null 2>&1; then
+  useradd --system --home-dir "$APP_DIR" --shell /usr/sbin/nologin fintech
+fi
+
 # Pull the fintech-api artifact from OSS over the internal endpoint using the
 # instance RAM role. Fail boot if the artifact cannot be fetched or verified.
 ARTIFACT_URL="${artifact_url}"
@@ -20,6 +26,7 @@ fi
 curl -fsSL --retry 5 --connect-timeout 10 -o "$APP_DIR/api" "$ARTIFACT_URL"
 echo "$ARTIFACT_SHA256  $APP_DIR/api" | sha256sum --check --strict
 chmod 0755 "$APP_DIR/api"
+chown -R fintech:fintech "$APP_DIR"
 
 cat >/etc/systemd/system/fintech-api.service <<'SERVICE'
 [Unit]
@@ -29,7 +36,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=root
+User=fintech
+Group=fintech
 WorkingDirectory=/opt/fintech
 ExecStart=/opt/fintech/api
 Restart=always
