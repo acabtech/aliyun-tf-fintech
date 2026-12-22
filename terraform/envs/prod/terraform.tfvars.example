@@ -10,6 +10,10 @@ ecs_image_id = "m-bp1xxxxxxxxxxxxxxxx"
 # Replace with an ACM certificate ID for the public HTTPS listener.
 certificate_id = "cas-cn-xxxxxxxxxxxx"
 
+# fintech-api artifact bootstrapped onto ASG instances from OSS.
+api_artifact_url    = "https://fintech-prod-app-data.oss-cn-hangzhou.aliyuncs.com/releases/fintech-api"
+api_artifact_sha256 = "REPLACE_WITH_ARTIFACT_SHA256"
+
 # Inject secrets through a secure mechanism in real deployments.
 db_username = "fintech_app"
 db_password = "REPLACE_ME_USE_SECRET_MANAGER"

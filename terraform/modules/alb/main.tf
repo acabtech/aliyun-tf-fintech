@@ -39,7 +39,10 @@ resource "alicloud_alb_server_group" "app" {
   health_check_config {
     health_check_enabled  = true
     health_check_protocol = "HTTP"
-    health_check_path     = "/healthz"
+    # Readiness gate: /readyz returns 503 until DB/Kafka dependencies are
+    # configured (app/internal/handler/health.go), so traffic only reaches
+    # warmed-up instances. /healthz is the unconditional liveness endpoint.
+    health_check_path     = "/readyz"
     health_check_codes    = ["http_2xx"]
     health_check_interval = 10
     health_check_timeout  = 5

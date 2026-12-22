@@ -28,6 +28,37 @@ resource "alicloud_ram_role_policy_attachment" "logs" {
   policy_type = "System"
 }
 
+# Bootstrap reads the fintech-api artifact from OSS via the instance RAM role.
+resource "alicloud_ram_policy" "artifact_read" {
+  count = var.artifact_bucket == "" ? 0 : 1
+
+  policy_name     = replace("${var.name_prefix}-oss-artifact-read", "-", "_")
+  policy_document = <<-JSON
+    {
+      "Statement": [
+        {
+          "Action": ["oss:GetObject"],
+          "Effect": "Allow",
+          "Resource": [
+            "acs:oss:*:*:${var.artifact_bucket}",
+            "acs:oss:*:*:${var.artifact_bucket}/*"
+          ]
+        }
+      ],
+      "Version": "1"
+    }
+  JSON
+  description     = "Read-only access to the fintech-api artifact in OSS."
+}
+
+resource "alicloud_ram_role_policy_attachment" "artifact_read" {
+  count = var.artifact_bucket == "" ? 0 : 1
+
+  role_name   = alicloud_ram_role.ecs.role_name
+  policy_name = alicloud_ram_policy.artifact_read[0].policy_name
+  policy_type = "Custom"
+}
+
 resource "alicloud_ess_scaling_group" "app" {
   scaling_group_name = "${var.name_prefix}-app-asg"
   min_size           = var.min_size
@@ -37,7 +68,9 @@ resource "alicloud_ess_scaling_group" "app" {
   removal_policies   = ["NewestInstance"]
   default_cooldown   = 300
   multi_az_policy    = "BALANCE"
-  health_check_type  = "NONE" # Set to ECS/ALB health checks as appropriate after validation.
+  # ECS health checks replace instances that fail checks; ALB server group
+  # health checks gate traffic on /readyz.
+  health_check_type = "ECS"
 
   # For ALB attachment, use alicloud_ess_alb_server_group_attachment below.
   tags = var.tags
@@ -59,8 +92,10 @@ resource "alicloud_ess_scaling_configuration" "app" {
   system_disk_size     = 40
 
   user_data = base64encode(templatefile("${path.module}/user_data.sh.tftpl", {
-    app_port    = var.app_port
-    env_exports = local.env_exports
+    app_port        = var.app_port
+    env_exports     = local.env_exports
+    artifact_url    = var.artifact_url
+    artifact_sha256 = var.artifact_sha256
   }))
 
   tags = var.tags

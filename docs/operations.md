@@ -19,7 +19,7 @@ flowchart LR
 | `GET /healthz` | Liveness | `200 {"status":"ok"}` |
 | `GET /readyz` | Basic dependency config readiness | `200` when DB/Kafka configured; `503 degraded` otherwise |
 
-ALB should use `/healthz` for target health. Readiness should be extended with real DB/Redis/Kafka checks.
+ALB should use `/readyz` for target health. Readiness should be extended with real DB/Redis/Kafka checks.
 
 ## Monitoring checklist
 
