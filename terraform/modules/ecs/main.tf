@@ -48,7 +48,7 @@ resource "alicloud_ram_policy" "artifact_read" {
       "Version": "1"
     }
   JSON
-  description = "Read-only access to the fintech-api artifact in OSS."
+  description     = "Read-only access to the fintech-api artifact in OSS."
 }
 
 resource "alicloud_ram_role_policy_attachment" "artifact_read" {
