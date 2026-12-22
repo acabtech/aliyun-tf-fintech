@@ -103,7 +103,7 @@ terraform validate
 terraform plan
 ```
 
-Result at validation time: **49 to add, 0 to change, 0 to destroy, 0 warnings**. See [Validation Report](validation-report.md).
+Latest plan after the security hardening changes: **53 to add, 0 to change, 0 to destroy** (one write-only password advisory warning remains). See [Validation Report](validation-report.md).
 
 ## Apply-time checks
 
@@ -114,4 +114,4 @@ These require a real Aliyun account/region:
 - Certificate ID validity and ALB quota
 - Kafka listener/SASL/port configuration for your client setup
 - Redis SSL/cert requirements per client
-- Security hardening: WAF, DDoS, ActionTrail, alarms, private endpoints
+- Security hardening: WAF, DDoS, alarms, private endpoints (ActionTrail is provisioned)

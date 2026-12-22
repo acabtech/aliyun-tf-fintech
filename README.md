@@ -142,7 +142,7 @@ terraform plan
 ## Security & compliance notes
 
 - This is a **reference baseline**, not a complete compliance package.
-- Add WAF, DDoS, ActionTrail, secrets manager, alerting, and org-specific controls before production.
+- Add WAF, DDoS, secrets manager, alerting, and org-specific controls before production (ActionTrail delivery is now provisioned).
 - Never commit credentials, tfvars, or state files.
 - Review [SECURITY.md](SECURITY.md) for reporting guidance.
 

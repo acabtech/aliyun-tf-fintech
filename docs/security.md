@@ -33,12 +33,13 @@ flowchart TB
 |---|---|---|
 | Network segmentation | VPC, public/app/data subnets, NAT | Private data plane |
 | Least privilege SGs | ALB->app, app->RDS/Redis/Kafka rules | Kafka ports need deploy-time review |
-| Encryption key | KMS key + alias | Used by OSS/RDS where wired |
+| Encryption key | KMS key + alias, annual rotation | Used by OSS/RDS/Redis; ECS system disks encrypted with the CMK |
 | RDS encryption | `tde_status=Enabled`, `encryption_key` | Confirm region/edition support |
 | OSS encryption | SSE-KMS, public access blocked, versioning | Bucket policy can be tightened further |
-| Redis TLS | `ssl_enable = Enable` | Verify client cert/runtime requirements |
+| ALB TLS | TLS 1.2+ security policy attached to HTTPS listener | Forward-secret ECDHE suites only |
+| Redis backups | Daily `backup_period`/`backup_time` | Matches the RDS 03:00Z-04:00Z window |
 | RAM role | ESS/ECS instance role | Extend with least-privilege policies |
-| Audit/log placeholders | Log project/store module | Add ActionTrail, alarms, retention policies |
+| Audit logging | Log project/stores + ActionTrail trail | ActionTrail owns `actiontrail_<trail>`; add alarms |
 
 ## Secrets handling
 
@@ -50,11 +51,11 @@ flowchart TB
 ## Fintech hardening checklist
 
 - [ ] Enable WAF and Anti-DDoS on public endpoints
-- [ ] Enable ActionTrail and centralize immutable audit logs
+- [x] Enable ActionTrail and centralize audit logs in Log Service
 - [ ] Configure CloudMonitor alarms (5xx, latency, CPU, DB connections, Kafka lag)
-- [ ] Add RDS PITR restore drills and backup verification
+- [ ] Add RDS/Redis PITR restore drills and backup verification
 - [ ] Add mTLS/service auth for internal service calls where needed
-- [ ] Enforce TLS policies/cipher suites on ALB
+- [x] Enforce TLS policies/cipher suites on ALB (TLS 1.2+)
 - [ ] Restrict egress with NAT + allowlists/proxy where required
 - [ ] Implement idempotency keys, outbox, reconciliation, and ledger immutability
 - [ ] Perform threat model and compliance mapping (PCI DSS/SOC2/local regs)
@@ -62,6 +63,6 @@ flowchart TB
 ## Known reference gaps
 
 - Kafka SG currently allows 9092-9093 from app SG broadly; tighten to actual SASL/TLS ports and ACL model.
-- No WAF/DDoS/ActionTrail resources provisioned by default.
-- Observability module is a placeholder baseline, not a full alerting stack.
+- No WAF/DDoS resources provisioned by default (ActionTrail is configured).
+- Observability module provides logs + ActionTrail, but no full alerting stack.
 - No secrets manager module included; integrate with your org standard.

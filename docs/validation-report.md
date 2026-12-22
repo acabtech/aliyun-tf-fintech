@@ -58,5 +58,5 @@ These are value-level/runtime checks that require real Aliyun credentials and re
 - Bootstrap remote state: uncomment the `oss` backend block, create the state bucket + Tablestore lock table.
 - Replace dummy credentials with STS/OIDC or environment-injected keys; never commit tfvars.
 - Add `data "alicloud_db_instance_engines"` / `alicloud_kvstore_instance_classes` guards (precondition checks) to fail fast on region availability.
-- Add WAF/DDoS, ActionTrail delivery, and alarm rules before production traffic.
+- Add WAF/DDoS and alarm rules before production traffic (ActionTrail delivery is now configured).
 - Consider splitting state by blast radius (network / data / app).
