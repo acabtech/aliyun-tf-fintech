@@ -13,8 +13,10 @@ if ! id -u fintech >/dev/null 2>&1; then
   useradd --system --home-dir "$APP_DIR" --shell /usr/sbin/nologin fintech
 fi
 
-# Pull the fintech-api artifact from OSS over the internal endpoint using the
-# instance RAM role. Fail boot if the artifact cannot be fetched or verified.
+# Pull the fintech-api artifact from OSS. The bucket blocks public access, so
+# the GET is signed with STS credentials for the instance RAM role, taken from
+# the ECS metadata service (OSS V1 request signature). Fail boot if the
+# artifact cannot be fetched or verified.
 ARTIFACT_URL="${artifact_url}"
 ARTIFACT_SHA256="${artifact_sha256}"
 
@@ -23,7 +25,63 @@ if [ -z "$ARTIFACT_URL" ] || [ -z "$ARTIFACT_SHA256" ]; then
   exit 1
 fi
 
-curl -fsSL --retry 5 --connect-timeout 10 -o "$APP_DIR/api" "$ARTIFACT_URL"
+fetch_oss_with_instance_role() {
+  url="$1"
+  out="$2"
+
+  # STS credentials for the instance RAM role attached to this instance.
+  META_BASE=http://100.100.100.200/latest/meta-data/ram/security-credentials
+  role=$(curl -fsS --retry 5 --connect-timeout 10 "$META_BASE/")
+  creds=$(curl -fsS --retry 5 --connect-timeout 10 "$META_BASE/$role")
+  access_key_id=$(printf '%s' "$creds" | sed -n 's/.*"AccessKeyId"[ :]*"\([^"]*\)".*/\1/p')
+  access_key_secret=$(printf '%s' "$creds" | sed -n 's/.*"AccessKeySecret"[ :]*"\([^"]*\)".*/\1/p')
+  security_token=$(printf '%s' "$creds" | sed -n 's/.*"SecurityToken"[ :]*"\([^"]*\)".*/\1/p')
+  if [ -z "$access_key_id" ] || [ -z "$access_key_secret" ] || [ -z "$security_token" ]; then
+    echo "could not read instance role credentials from metadata service" >&2
+    return 1
+  fi
+
+  # Derive the OSS canonical resource (/bucket/object) from the artifact URL
+  # to build the string to sign. Virtual-hosted style hosts put the bucket in
+  # the first label (<bucket>.oss-<region>[.internal]-...); path style keeps
+  # it as the first path segment.
+  rest=$${url#*://}
+  host=$${rest%%/*}
+  path=/$${rest#*/}
+  path=$${path%%\?*}
+  if [[ "$host" =~ ^([^.]+)\.oss- ]]; then
+    canonical_resource="/$${BASH_REMATCH[1]}$path"
+  else
+    canonical_resource="$path"
+  fi
+
+  date_header=$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S GMT')
+  string_to_sign=$(printf 'GET\n\n\n%s\nx-oss-security-token:%s\n%s' \
+    "$date_header" "$security_token" "$canonical_resource")
+  signature=$(printf '%s' "$string_to_sign" \
+    | openssl dgst -sha1 -hmac "$access_key_secret" -binary \
+    | openssl base64 -A)
+
+  curl -fsSL --connect-timeout 10 -o "$out" "$url" \
+    -H "Date: $date_header" \
+    -H "x-oss-security-token: $security_token" \
+    -H "Authorization: OSS $access_key_id:$signature"
+}
+
+fetched=0
+for attempt in 1 2 3 4 5; do
+  if fetch_oss_with_instance_role "$ARTIFACT_URL" "$APP_DIR/api"; then
+    fetched=1
+    break
+  fi
+  echo "artifact fetch attempt $attempt/5 failed; retrying" >&2
+  sleep 2
+done
+if [ "$fetched" -ne 1 ]; then
+  echo "failed to fetch fintech-api artifact from $ARTIFACT_URL" >&2
+  exit 1
+fi
+
 echo "$ARTIFACT_SHA256  $APP_DIR/api" | sha256sum --check --strict
 chmod 0755 "$APP_DIR/api"
 chown -R fintech:fintech "$APP_DIR"

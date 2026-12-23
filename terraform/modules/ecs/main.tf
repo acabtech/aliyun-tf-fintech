@@ -102,6 +102,10 @@ resource "alicloud_ess_scaling_configuration" "app" {
 
   tags = var.tags
 
+  # Instances only launch once the OSS-read policy is attached to the
+  # instance role, so bootstrap can fetch the signed artifact.
+  depends_on = [alicloud_ram_role_policy_attachment.artifact_read]
+
   lifecycle {
     create_before_destroy = true
   }
