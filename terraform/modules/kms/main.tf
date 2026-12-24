@@ -8,6 +8,15 @@ resource "alicloud_kms_key" "this" {
   rotation_interval  = "365d"
   # key_spec / protection_level / origin can be set per compliance requirements.
   tags = var.tags
+
+  # All datastores (OSS SSE-KMS, Redis/RDS TDE, ECS disk encryption) are
+  # encrypted under this CMK; scheduling its deletion makes every historical
+  # object, backup, and snapshot permanently undecryptable. Unlike RDS
+  # (deletion_protection = true on a re-creatable instance), losing this key
+  # is unrecoverable stack-wide, so forbid terraform destroy from removing it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "alicloud_kms_alias" "this" {
