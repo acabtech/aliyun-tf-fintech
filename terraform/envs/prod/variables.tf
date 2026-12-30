@@ -37,18 +37,33 @@ variable "public_cidrs" {
   description = "Public subnet CIDRs, one per AZ."
   type        = list(string)
   default     = ["10.20.0.0/24", "10.20.1.0/24"]
+
+  validation {
+    condition     = length(var.public_cidrs) == length(var.availability_zones)
+    error_message = "Provide one public subnet CIDR per availability zone."
+  }
 }
 
 variable "app_cidrs" {
   description = "Application subnet CIDRs, one per AZ."
   type        = list(string)
   default     = ["10.20.10.0/24", "10.20.11.0/24"]
+
+  validation {
+    condition     = length(var.app_cidrs) == length(var.availability_zones)
+    error_message = "Provide one application subnet CIDR per availability zone."
+  }
 }
 
 variable "data_cidrs" {
   description = "Data subnet CIDRs, one per AZ."
   type        = list(string)
   default     = ["10.20.20.0/24", "10.20.21.0/24"]
+
+  validation {
+    condition     = length(var.data_cidrs) == length(var.availability_zones)
+    error_message = "Provide one data subnet CIDR per availability zone."
+  }
 }
 
 variable "ecs_instance_type" {

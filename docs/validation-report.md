@@ -45,7 +45,7 @@ Validated with Terraform v1.17.2 + `aliyun/alicloud` v1.294.0.
 - Kafka: `io_max = 20` → disk_size 500 within documented constraint table (500-6100); partition_num 50 within topic quota range; `deploy_type = 5` (VPC); `spec_type = professional` valid for `alikafka`; `end_point` is a real exported attribute (bootstrap servers output).
 - ALB server group: all `health_check_config` argument names verified (health_check_enabled Required ✔, protocol, path, codes, interval, timeout, thresholds).
 - ALB listener: `certificates`/`default_actions`/`forward_group_config`/`server_group_tuples` shapes verified.
-- ESS scaling group: `multi_az_policy = "BALANCE"`, `removal_policies = ["NewestInstance"]`, `health_check_type = "NONE"` all valid values; `desired_capacity` within [min,max].
+- ESS scaling group: `multi_az_policy = "BALANCE"`, `removal_policies = ["NewestInstance"]`, `health_check_type = "ECS"` all valid values; `desired_capacity` within [min,max]. ECS health checks replace instances that fail checks; ALB server group health checks gate traffic on `/readyz`.
 - ESS scaling configuration: `instance_types` (list) valid since v1.46; `role_name` valid; `user_data` base64 required ✔.
 - `alicloud_ess_alb_server_group_attachment`: argument names verified (scaling_group_id, alb_server_group_id, port, weight, force_attach).
 - Route tables: `associate_type = "VSwitch"` + `route_table_attachment` verified.
