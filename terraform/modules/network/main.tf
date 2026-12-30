@@ -84,3 +84,9 @@ resource "alicloud_route_table_attachment" "app" {
   vswitch_id     = alicloud_vswitch.app[count.index].id
   route_table_id = alicloud_route_table.private.id
 }
+
+resource "alicloud_route_table_attachment" "data" {
+  count          = length(alicloud_vswitch.data)
+  vswitch_id     = alicloud_vswitch.data[count.index].id
+  route_table_id = alicloud_route_table.private.id
+}
