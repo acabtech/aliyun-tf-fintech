@@ -118,9 +118,9 @@ module "ecs" {
   artifact_bucket     = module.oss.bucket_name
   environment = {
     APP_ENV       = var.environment
-    DB_HOST       = module.rds.connection_string
+    DB_HOST       = "${module.rds.connection_string}:${module.rds.port}"
     DB_NAME       = var.db_name
-    REDIS_ADDR    = module.redis.connection_string
+    REDIS_ADDR    = "${module.redis.connection_string}:${module.redis.port}"
     KAFKA_BROKERS = module.kafka.bootstrap_servers
     OSS_BUCKET    = module.oss.bucket_name
   }
