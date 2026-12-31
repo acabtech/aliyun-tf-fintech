@@ -86,7 +86,7 @@ resource "alicloud_ess_scaling_configuration" "app" {
   enable            = true
 
   instance_name = "${var.name_prefix}-app"
-  ram_role_name = alicloud_ram_role.ecs.role_name
+  role_name     = alicloud_ram_role.ecs.role_name
 
   system_disk_category   = "cloud_essd"
   system_disk_size       = 40
